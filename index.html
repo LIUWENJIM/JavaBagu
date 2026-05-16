@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Java 八股文练习</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f7f5f2;
+  --surface: #ffffff;
+  --surface-2: #faf8f6;
+  --border: #e8e4de;
+  --border-hover: #d4cfc6;
+  --text: #1a1816;
+  --text-2: #5c5650;
+  --text-3: #9a948c;
+  --accent: #c96442;
+  --accent-hover: #b8573a;
+  --accent-glow: rgba(201, 100, 66, 0.08);
+  --accent-subtle: #fdf5f2;
+  --accent-text: #ffffff;
+  --tag-bg: #f0ece7;
+  --tag-text: #6b645c;
+  --success: #3a8d5c;
+  --success-bg: #edf7f0;
+  --danger: #c94442;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.04);
+  --shadow: 0 2px 8px rgba(0,0,0,.06);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,.08);
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --mono: "SF Mono", "Cascadia Code", "Fira Code", "JetBrains Mono", Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f0e0c;
+    --surface: #1a1917;
+    --surface-2: #201f1c;
+    --border: #2e2c28;
+    --border-hover: #3e3b36;
+    --text: #e8e4de;
+    --text-2: #a8a29e;
+    --text-3: #6b6660;
+    --accent: #e07a56;
+    --accent-hover: #e88b6a;
+    --accent-glow: rgba(224, 122, 86, 0.12);
+    --accent-subtle: #1f1814;
+    --accent-text: #1a1816;
+    --tag-bg: #252320;
+    --tag-text: #a8a29e;
+    --success: #5cb87a;
+    --success-bg: #141e17;
+    --danger: #e06058;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.2);
+    --shadow: 0 2px 8px rgba(0,0,0,.3);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,.4);
+  }
+}
+
+html { font-size: 16px; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== Layout ===== */
+.screen { display: none; min-height: 100dvh; padding: 32px 24px; }
+.screen.active { display: flex; flex-direction: column; }
+.container { max-width: 580px; width: 100%; margin: 0 auto; flex: 1; display: flex; flex-direction: column; }
+
+/* ===== Header ===== */
+.app-header {
+  text-align: center;
+  padding: 56px 0 44px;
+}
+.app-header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.app-header h1 .dot {
+  display: inline-block;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+.app-header p {
+  color: var(--text-3);
+  font-size: .9375rem;
+  margin-top: 10px;
+}
+
+/* ===== Section Label ===== */
+.section-label {
+  font-size: .6875rem;
+  font-weight: 600;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: 12px;
+  margin-top: 8px;
+}
+
+/* ===== Upload Zone ===== */
+.upload-zone {
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 52px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .2s;
+  background: var(--surface);
+  position: relative;
+}
+.upload-zone:hover, .upload-zone.dragover {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+  box-shadow: var(--shadow);
+}
+.upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.upload-zone .upload-icon {
+  display: block;
+  width: 36px; height: 36px;
+  margin: 0 auto 16px;
+  color: var(--text-3);
+  transition: color .2s;
+}
+.upload-zone:hover .upload-icon { color: var(--accent); }
+.upload-zone p { color: var(--text-2); font-size: .875rem; }
+.upload-zone .hint { color: var(--text-3); font-size: .8rem; margin-top: 6px; }
+
+/* ===== Card ===== */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow .2s;
+}
+
+/* ===== Toolbar ===== */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.toolbar-title {
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.toolbar-actions { display: flex; gap: 4px; }
+
+/* ===== Chips ===== */
+.chip-group { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-size: .8125rem;
+  font-family: var(--mono);
+  cursor: pointer;
+  transition: all .15s;
+  user-select: none;
+  -webkit-user-select: none;
+  color: var(--text-2);
+}
+.chip:hover { border-color: var(--border-hover); box-shadow: var(--shadow-sm); }
+.chip.selected {
+  background: var(--accent-subtle);
+  color: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.chip .count {
+  font-size: .6875rem;
+  opacity: .5;
+  font-weight: 400;
+}
+
+/* ===== Module Summary (built-in mode) ===== */
+.module-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.module-summary .info {
+  font-size: .8125rem;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+.module-summary .info strong {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-weight: 600;
+}
+.toggle-switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background .25s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  left: 3px; top: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform .25s cubic-bezier(.4,0,.2,1);
+  box-shadow: 0 1px 3px rgba(0,0,0,.15);
+}
+.toggle-switch input:checked + .toggle-slider { background: var(--accent); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  font-size: .875rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all .15s;
+  font-family: var(--font);
+  min-height: 40px;
+  line-height: 1;
+}
+.btn:active { transform: scale(.97); }
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+  box-shadow: 0 1px 3px rgba(201,100,66,.2);
+}
+.btn-primary:hover { background: var(--accent-hover); box-shadow: 0 2px 6px rgba(201,100,66,.3); }
+.btn-ghost {
+  background: transparent;
+  color: var(--text-2);
+  border-color: var(--border);
+}
+.btn-ghost:hover { background: var(--accent-subtle); border-color: var(--border-hover); }
+.btn-success {
+  background: var(--success);
+  color: #fff;
+  border-color: var(--success);
+  box-shadow: 0 1px 3px rgba(58,141,92,.2);
+}
+.btn-success:hover { filter: brightness(1.08); }
+.btn-block { width: 100%; }
+.btn-sm { padding: 5px 12px; font-size: .75rem; min-height: 30px; }
+
+/* ===== Mode Cards ===== */
+.mode-cards { display: flex; gap: 12px; margin-bottom: 20px; }
+.mode-card {
+  flex: 1;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  cursor: pointer;
+  transition: all .2s;
+  box-shadow: var(--shadow-sm);
+}
+.mode-card:hover { border-color: var(--border-hover); box-shadow: var(--shadow); }
+.mode-card.selected {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+  box-shadow: 0 0 0 1px var(--accent), var(--shadow);
+}
+.mode-card h3 {
+  font-size: .875rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.mode-card p {
+  font-size: .75rem;
+  color: var(--text-3);
+  line-height: 1.4;
+}
+.mode-stepper {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  width: fit-content;
+}
+.mode-stepper button {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .15s, color .15s;
+  font-family: var(--mono);
+  flex-shrink: 0;
+}
+.mode-stepper button:hover { background: var(--accent-subtle); color: var(--accent); }
+.mode-stepper button:active { background: var(--border); }
+.mode-stepper .stepper-value {
+  width: 36px;
+  text-align: center;
+  font-size: .875rem;
+  font-weight: 700;
+  font-family: var(--mono);
+  color: var(--text);
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  height: 32px;
+  line-height: 32px;
+  user-select: none;
+}
+
+/* ===== Session Header ===== */
+.session-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  font-size: .6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.badge-study { background: var(--accent-subtle); color: var(--accent); border: 1px solid var(--accent); }
+.badge-exam { background: var(--success-bg); color: var(--success); border: 1px solid var(--success); }
+.progress-text {
+  font-size: .8125rem;
+  color: var(--text-3);
+  font-family: var(--mono);
+  font-weight: 500;
+}
+
+/* Progress Bar */
+.progress-bar-wrap {
+  height: 3px;
+  background: var(--border);
+  margin-bottom: 14px;
+  overflow: hidden;
+  border-radius: 2px;
+}
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+  transition: width .35s cubic-bezier(.4,0,.2,1);
+  border-radius: 2px;
+}
+
+/* Module Tags */
+.module-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 14px; }
+.module-tag {
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: .6875rem;
+  background: var(--tag-bg);
+  color: var(--tag-text);
+  font-family: var(--mono);
+  font-weight: 500;
+}
+
+/* ===== Question Card ===== */
+.question-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px 22px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  box-shadow: var(--shadow-sm);
+}
+.question-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.question-module {
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: .6875rem;
+  background: var(--accent-subtle);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-weight: 600;
+}
+.question-number {
+  font-size: .6875rem;
+  color: var(--text-3);
+  font-family: var(--mono);
+  margin-left: auto;
+  font-weight: 500;
+}
+.q-tag {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-size: .625rem;
+  font-family: var(--mono);
+  font-weight: 600;
+  line-height: 1.6;
+}
+.q-tag-year { background: var(--accent-subtle); color: var(--accent); }
+.q-tag-freq { background: var(--success-bg); color: var(--success); }
+.question-text {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.75;
+  margin-bottom: 14px;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+/* Answer Area */
+.answer-area {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.answer-area label {
+  display: block;
+  font-size: .6875rem;
+  color: var(--text-3);
+  margin-bottom: 6px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  flex-shrink: 0;
+}
+.answer-textarea {
+  width: 100%;
+  flex: 1;
+  min-height: 180px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  font-size: .875rem;
+  font-family: var(--font);
+  line-height: 1.65;
+  resize: vertical;
+  transition: border-color .2s, box-shadow .2s;
+  background: var(--surface-2);
+  color: var(--text);
+}
+.answer-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.answer-textarea::placeholder { color: var(--text-3); }
+
+/* Session Nav */
+.session-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.session-nav .btn { flex: 1; }
+
+/* ===== Summary ===== */
+.summary-header { padding: 36px 0 24px; }
+.summary-header h2 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.summary-stats {
+  display: flex;
+  gap: 28px;
+  margin-top: 14px;
+}
+.stat-value {
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-family: var(--mono);
+  color: var(--accent);
+}
+.stat-label {
+  font-size: .6875rem;
+  color: var(--text-3);
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+.summary-actions {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.summary-actions .btn { flex: 1; }
+
+.summary-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow .2s;
+}
+.summary-item:hover { box-shadow: var(--shadow); }
+.summary-item-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.summary-q {
+  font-weight: 500;
+  font-size: .875rem;
+  line-height: 1.65;
+  margin-bottom: 12px;
+}
+.summary-a-label {
+  font-size: .625rem;
+  color: var(--text-3);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-weight: 600;
+}
+.summary-a {
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  font-size: .8125rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text-2);
+  border: 1px solid var(--border);
+}
+.summary-a.empty { color: var(--text-3); font-style: italic; }
+
+/* ===== Toast ===== */
+.toast {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(12px);
+  background: var(--text);
+  color: var(--bg);
+  padding: 10px 24px;
+  border-radius: var(--radius);
+  font-size: .8125rem;
+  font-weight: 500;
+  opacity: 0;
+  transition: all .25s cubic-bezier(.4,0,.2,1);
+  z-index: 1000;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: var(--shadow-lg);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ===== Footer Actions ===== */
+.footer-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 28px;
+}
+
+/* ===== Helper ===== */
+.mt-auto { margin-top: auto; }
+.text-center { text-align: center; }
+.text-muted { color: var(--text-3); }
+.text-sm { font-size: .8125rem; }
+
+/* ===== Responsive ===== */
+@media (min-width: 768px) {
+  .screen { padding: 40px 48px; }
+  .app-header { padding: 72px 0 56px; }
+  .app-header h1 { font-size: 2.25rem; }
+  .question-text { font-size: 1.0625rem; }
+  .answer-textarea { min-height: 220px; }
+}
+
+/* ===== Animations ===== */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fadeIn .25s ease; }
+</style>
+</head>
+<body>
+
+<!-- Setup Screen -->
+<section id="setup-screen" class="screen active">
+  <div class="container">
+    <div class="app-header">
+      <h1><span class="dot"></span>Java 八股文练习</h1>
+      <p>选择模块和模式，开始练习</p>
+    </div>
+
+    <div id="module-section" class="card">
+      <div class="toolbar">
+        <span class="toolbar-title">选择模块</span>
+        <div class="toolbar-actions">
+          <button class="btn btn-sm btn-ghost" onclick="selectAllModules(true)">全选</button>
+          <button class="btn btn-sm btn-ghost" onclick="selectAllModules(false)">取消</button>
+        </div>
+      </div>
+      <div id="module-list" class="chip-group"></div>
+    </div>
+
+    <div id="mode-section">
+      <p class="section-label">选择模式</p>
+      <div class="mode-cards">
+        <div class="mode-card selected" data-mode="study" onclick="selectMode('study')">
+          <h3>刷题模式</h3>
+          <p id="study-desc">根据所选模块随机出题，共 10 道</p>
+          <div class="mode-stepper" onclick="event.stopPropagation()">
+            <button onclick="adjustCount('study', -1)">−</button>
+            <span class="stepper-value" id="study-count">10</span>
+            <button onclick="adjustCount('study', 1)">+</button>
+          </div>
+        </div>
+        <div class="mode-card" data-mode="exam" onclick="selectMode('exam')">
+          <h3>考试模式</h3>
+          <p id="exam-desc">全部模块随机 20 题</p>
+          <div class="mode-stepper" onclick="event.stopPropagation()">
+            <button onclick="adjustCount('exam', -1)">−</button>
+            <span class="stepper-value" id="exam-count">20</span>
+            <button onclick="adjustCount('exam', 1)">+</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="startSession()">开始练习</button>
+    </div>
+
+    <div class="footer-actions mt-auto">
+      <button class="btn btn-sm btn-ghost" onclick="toggleUpload()">导入额外题库</button>
+      <button class="btn btn-sm btn-ghost" onclick="clearCache()">重置题库</button>
+    </div>
+
+    <div id="upload-zone" class="upload-zone" style="display:none;margin-top:12px">
+      <input type="file" id="file-input" multiple accept=".txt,.md,.text">
+      <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+        <path d="M14 2v6h6"/>
+        <path d="M12 18v-6"/>
+        <path d="m9 15 3-3 3 3"/>
+      </svg>
+      <p>点击或拖拽上传 .txt 文件</p>
+      <p class="hint">文件名即模块名</p>
+    </div>
+  </div>
+</section>
+
+<!-- Session Screen -->
+<section id="session-screen" class="screen">
+  <div class="container">
+    <div class="session-header">
+      <span id="mode-badge" class="badge"></span>
+      <span id="progress-text" class="progress-text"></span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div id="progress-bar" class="progress-bar" style="width:0"></div>
+    </div>
+    <div id="session-modules" class="module-tags"></div>
+
+    <div id="question-card" class="question-card fade-in">
+      <div class="question-meta">
+        <span id="q-module" class="question-module"></span>
+        <span id="q-tags"></span>
+        <span id="q-number" class="question-number"></span>
+      </div>
+      <div id="q-text" class="question-text"></div>
+      <div class="answer-area">
+        <label for="answer-input">你的答案</label>
+        <textarea id="answer-input" class="answer-textarea" placeholder="输入你的理解和回答..."></textarea>
+      </div>
+    </div>
+
+    <div class="session-nav">
+      <button id="prev-btn" class="btn btn-ghost" onclick="prevQuestion()">上一题</button>
+      <button id="next-btn" class="btn btn-primary" onclick="nextQuestion()">下一题</button>
+    </div>
+  </div>
+</section>
+
+<!-- Summary Screen -->
+<section id="summary-screen" class="screen">
+  <div class="container">
+    <div class="summary-header">
+      <h2>练习总结</h2>
+      <div id="summary-stats" class="summary-stats"></div>
+    </div>
+
+    <div class="summary-actions">
+      <button class="btn btn-primary" onclick="copySummary()">复制全部</button>
+      <button class="btn btn-ghost" onclick="newSession()">再来一轮</button>
+    </div>
+
+    <div id="summary-list"></div>
+  </div>
+</section>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<script>
+// ===== Built-in Question Banks =====
+const BUILTIN_BANKS = {
+  "java": "1.线程池核心线程数如何设置，其理论依据是什么\n2024年\n出现176次\n\n2.谈谈synchronized与ReentrantLock的区别？\n2026年\n出现104次\n\n3.谈谈你对线程池的理解，以及为什么要使用线程池？\n2026年\n出现97次\n\n4.ConcurrentHashMap 的实现原理是什么？\n2026年\n出现91次\n\n5.HashMap的底层数据结构是怎样的？\n2026年\n出现71次\n\n6.ArrayList和LinkedList有什么区别\n2026年\n出现63次\n\n7.Java 1.8 中 HashMap 为什么是线程不安全的？请结合源码说明哪些操作步骤会导致线程不安全\n2025年\n出现49次\n\n8.请说明HashMap的特点和遍历顺序\n2023年\n出现46次\n\n9.HashMap的扩容机制是怎样的\n2026年\n出现45次\n\n10.Java中有哪些垃圾收集（GC）算法？请分别介绍\n2023年\n出现45次\n\n11.抽象类和接口有什么区别？\n2026年\n出现42次\n\n12.请简述volatile关键字的原理和底层实现\n2024年\n出现42次\n\n13.线程池如何实现线程复用？空闲线程是如何保持存活的\n2023年\n出现41次\n\n14.JVM堆内存的结构，以及Young GC（YGC）和Full GC（FGC）的原理是什么？\n2026年\n出现38次\n\n15.为什么重写equals()方法就一定要重写hashCode()方法？\n2026年\n出现36次\n\n16.请说明Java中的锁与操作系统层面的锁有什么区别\n2022年\n出现36次\n\n17.谈谈对JVM运行时数据区的理解？\n2026年\n出现35次\n\n18.String、StringBuilder、StringBuffer的区别？\n2026年\n出现35次\n\n19.Java中的基本数据类型有哪些？各自占用多少字节？\n2026年\n出现31次\n\n20.线程池丢弃任务时触发拒绝策略的流程是怎样的\n2024年\n出现28次\n\n21.说一下类加载的执行过程？\n2026年\n出现27次\n\n22.谈谈反射的用途及实现原理？\n2026年\n出现27次\n\n23.如何监控JVM内存\n2024年\n出现25次\n\n24.Java与Go的垃圾回收机制有何区别\n2022年\n出现23次\n\n25.谈谈你对垃圾回收策略的理解，以及垃圾回收的时机\n2026年\n出现22次\n\n26.JVM的内存模型是怎样的，对象如何判断可被回收，哪些对象可作为GC Roots？\n2024年\n出现22次\n\n27.JVM垃圾回收复制算法的优缺点是什么，在分代中哪些区域会用到这个算法\n2023年\n出现22次\n\n28.请解释Java泛型的实现原理\n2024年\n出现19次\n\n29.String类不可变的实现机制是什么，它能否被继承？\n2023年\n出现19次\n\n30.类加载的机制是什么\n2022年\n出现19次\n\n31.谈谈你对类加载器双亲委派模型的理解？其工作过程是怎样的？为什么要使用该模型？\n2026年\n出现18次\n\n32.在哪些场景下会使用到ThreadLocal？\n2026年\n出现17次\n\n33.阐述多线程并发中线程池的工作原理，使用线程池需避开哪些常见问题，为何最大线程数常设置为核心线程数的2倍\n2024年\n出现17次\n\n34.请介绍常用的Java集合类，并说明其中哪些集合可以同时保证有序和去重\n2024年\n出现17次\n\n35.简述List与Set的区别\n2025年\n出现16次\n\n36.简述 ThreadPoolExecutor 的核心参数与运行机制\n2024年\n出现16次\n\n37.Java反射机制为何比直接调用性能更慢？\n2025年\n出现15次\n\n38.Synchronized的加锁过程（底层原理）是什么\n2024年\n出现15次\n\n39.请解释Java面向对象的核心特性及对象在内存中的分配区域\n2025年\n出现14次\n\n40.多线程环境下向HashMap中写入数据会引发什么问题\n2024年\n出现14次\n\n41.谈谈你对Java枚举的理解，说明哪些业务场景会用到枚举，枚举采用了什么设计模式，阐述选择该设计模式的原因及该模式的优势\n2024年\n出现14次\n\n42.请说明HashMap与ConcurrentHashMap的区别，以及ConcurrentHashMap是如何实现线程安全的\n2022年\n出现14次\n\n43.使用线程池时，若大量请求使阻塞队列满载并触发拒绝策略导致请求超时，应如何处理？\n2023年\n出现13次\n\n44.列举类加载器的主要类型，并说明其双亲委派模型的核心机制\n2024年\n出现12次\n\n45.AQS如何实现公平锁和非公平锁\n2023年\n出现12次\n\n46.HashMap 与 HashTable 的核心区别是什么？\n2026年\n出现11次\n\n47.说下CAS的原理\n2026年\n出现10次\n\n48.在Java项目中，你通常如何进行性能调优？包括垃圾回收器参数和JVM参数的调优\n2025年\n出现10次\n\n49.线程池中的线程是如何创建的？是否在启动时就一次性创建完成？\n2026年\n出现9次\n\n50.请解释Java中的volatile关键字的作用，以及它在并发编程中的使用场景。\n2026年\n出现9次\n\n51.简述Java多态在JVM底层的实现原理\n2024年\n出现9次\n\n52.请说明Java中的四大引用及其具体使用场景\n2022年\n出现9次\n\n53.volatile 是如何实现可见性的？JMM 模型在原理上是如何支持该可见性的？\n2025年\n出现8次\n\n54.简述JMM（Java内存模型）、volatile关键字的读写屏障及其在CPU层面的逻辑\n2025年\n出现8次\n\n55.从垃圾回收维度来看，Java堆内部分为哪些区域\n2024年\n出现8次\n\n56.请阐述mmap的实现原理\n2024年\n出现8次\n\n57.在口述的登录场景中，使用线程池进行登录校验会存在什么问题？\n2023年\n出现8次\n\n58.BIO、NIO、AIO分别有哪些典型应用场景\n2026年\n出现7次\n\n59.请讲解Java注解的实现原理\n2023年\n出现7次\n\n60.简述Java中Map接口的底层数据结构\n2024年\n出现6次\n\n61.Java中final修饰类、方法和变量分别有什么作用\n2022年\n出现6次\n\n62.垃圾回收机制（GC）如何判断对象需要被回收\n2024年\n出现5次\n\n63.Minor GC 与 Full GC 的触发机制是什么？\n2022年\n出现5次\n\n64.简述乐观锁与悲观锁的概念及在Java中的实现方式\n2025年\n出现4次\n\n65.如何加载两个全限定名相同的类，JVM是如何区分它们的\n2025年\n出现4次\n\n66.请简述ArrayList的底层数据结构和扩容机制\n2025年\n出现4次\n\n67.为什么Redis的有序集合使用跳表而不使用B+树\n2024年\n出现4次\n\n68.如何设计线程池？针对多I/O场景和CPU密集型场景应分别如何设计\n2024年\n出现4次\n\n69.简述JVM中对象的内存分配流程及生命周期\n2024年\n出现4次\n\n70.针对内存规格在2GB至16GB不等的一系列服务，如何通过JVM屏蔽不同内存规格的差异\n2024年\n出现4次\n\n71.JVM堆内存溢出的原因是什么，如何调整JVM堆内存大小\n2022年\n出现4次\n\n72.请比较Java NIO与Go语言在IO模型上的区别\n2024年\n出现3次\n\n73.请阐述进程和线程的区别，并举例说明实际开发中进程/线程间通信、线程及线程池的使用案例\n2024年\n出现3次\n\n74.请比较C++中的map与unordered_map，并介绍unordered_map底层使用的散列表的数据结构\n2025年\n出现2次\n\n75.List 和 Set 的区别是什么？是否存在有序的 Set 实现？其底层是如何保证有序性的？\n2025年\n出现2次\n\n76.点赞榜秒杀场景中sorted set的key、value、score分别是什么，为什么使用sorted set实现\n2024年\n出现2次\n\n77.SETNX的原理是什么，为什么需要使用看门狗机制\n2024年\n出现2次\n\n78.使用 @Scheduled 注解实现定时任务时存在哪些缺点，需考虑哪些并发量相关的问题\n2025年\n出现0次\n\n79.A中包含B、B中包含A，给A添加@Lazy注解后，B能否正常初始化\n2023年\n出现0次\n\n80.请结合STAR法则（情境Situation、任务Task、行动Action、结果Result），分享一段你实习期间参与的项目经历\n2023年\n出现0次\n\n81.PostMapping注解的底层原理是什么\n2023年\n出现0次\n\n82.同一个类中两个加了切面注解的方法，当一个方法调用另一个方法时，另一个方法的切面能否被触发\n2023年\n出现0次",
+  "mysql": "1.为什么MySQL要设计多种事务隔离级别？\n2026年\n出现144次\n\n2.在 MySQL 中，如何查看 SQL 查询是否用到索引以及用到哪些索引\n2024年\n出现99次\n\n3.B树和B+树的区别是什么？\n2026年\n出现74次\n\n4.为什么MySQL不使用红黑树存储索引\n2023年\n出现74次\n\n5.在SQL慢查询优化中，你通常会考虑哪些方面的优化策略？\n2026年\n出现67次\n\n6.索引失效的情况有哪些\n2026年\n出现64次\n\n7.请说明MySQL中主键索引和非主键索引的查询过程\n2024年\n出现60次\n\n8.请说明数据库索引使用时的注意事项\n2023年\n出现55次\n\n9.解释一下数据库事务的ACID特性是什么？\n2026年\n出现53次\n\n10.为什么MySQL使用B+树而不使用哈希索引？若系统追求O(1)和O(logn)级别的存储性能，有哪些设计方案？\n2025年\n出现48次\n\n11.请列举常见的存储引擎，对比RocksDB与MySQL存储引擎，并介绍LSM Tree的工作原理\n2023年\n出现41次\n\n12.请介绍数据库的四种隔离级别，以及它们是如何实现的，何时加锁，加的是什么锁\n2024年\n出现34次\n\n13.请说明在MySQL中哪些场景下需要使用事务\n2022年\n出现34次\n\n14.请说明为什么MySQL索引的数据结构能减少IO次数\n2022年\n出现31次\n\n15.索引的底层实现原理与优化\n2026年\n出现30次\n\n16.你对数据库有了解吗？请说明索引以及每种索引的优缺点，并根据不同场景选择效率最高的索引\n2022年\n出现30次\n\n17.请说明在数据库索引场景中使用B+树而不使用红黑树的原因\n2024年\n出现29次\n\n18.在 MySQL 的可重复读（RR）隔离级别下，非锁定读是如何实现的？\n2023年\n出现29次\n\n19.请描述MVCC（多版本并发控制）的执行流程\n2023年\n出现29次\n\n20.说明MySQL的事务隔离机制及MVCC的实现方式\n2022年\n出现26次\n\n21.什么情况下不宜为数据库表建立索引？\n2026年\n出现23次\n\n22.MySQL为什么将InnoDB作为默认存储引擎？\n2026年\n出现23次\n\n23.请简述事务的特性和事务隔离级别\n2024年\n出现22次\n\n24.SQL调优的具体实现方法及可提升的效果是什么\n2023年\n出现22次\n\n25.MySQL 存储 JSON 数据时，是直接存储字符串还是使用其支持的 JSON 类型字段？\n2025年\n出现21次\n\n26.请解释数据库索引为何遵循最左优先原则\n2023年\n出现21次\n\n27.MVCC 是如何实现并发事务管理的\n2024年\n出现20次\n\n28.解释MySQL主从复制\n2024年\n出现20次\n\n29.请简述MySQL中一条SQL语句的执行流程，并对比InnoDB和MyISAM存储引擎的特点\n2024年\n出现18次\n\n30.请解释MySQL索引查找速度快的原因，并说明为什么MySQL索引使用B+树而不使用哈希表和二叉排序树\n2022年\n出现18次\n\n31.数据库索引的底层数据结构是什么，为什么使用该数据结构\n2023年\n出现17次\n\n32.简述分库分表后的分页问题处理方案\n2026年\n出现16次\n\n33.请描述事务的特性（ACID原则）\n2026年\n出现16次\n\n34.MySQL中redo log和binlog的两阶段提交是如何工作的，为什么要这样设计\n2024年\n出现16次\n\n35.列举数据库中的索引类型\n2023年\n出现16次\n\n36.简述MySQL binlog日志的刷盘机制，以及主库宕机时可能发生的情况\n2024年\n出现15次\n\n37.数据库事务的隔离性除使用锁外还可如何实现？什么是MVCC？\n2023年\n出现15次\n\n38.对于表A（包含a1~a5列），其联合索引为（a2,a1），执行SQL语句`SELECT a5 FROM A WHERE a2=1 AND a1=2`时，是否用到了该联合索引？请说明具体过程及回表操作的原理\n2022年\n出现15次\n\n39.在 MySQL 中，如何提升数据库的吞吐量？\n2023年\n出现14次\n\n40.请分享SQL慢查询的排查手段和经验\n2023年\n出现14次\n\n41.MySQL 中如何判断 binlog 是否完整？\n2026年\n出现13次\n\n42.MySQL MVCC 机制与 undo log 回滚机制的原理是什么\n2025年\n出现13次\n\n43.MySQL中事务回滚的实现原理是什么？\n2026年\n出现12次\n\n44.解释在数据库设计中通常会在哪些场景下考虑分库分表？\n2026年\n出现12次\n\n45.MVCC 是什么？其底层原理是什么\n2026年\n出现12次\n\n46.请简述ACID的定义，并说明InnoDB存储引擎中是如何实现ACID特性的\n2025年\n出现12次\n\n47.为什么 MySQL 表的主键字段推荐使用单主键索引而非联合索引\n2025年\n出现12次\n\n48.在 MySQL 中，若数据库查询压力较大，你通常会采取哪些措施来优化？\n2025年\n出现12次\n\n49.请解释MySQL的分页查询语句（如LIMIT子句实现的分页）；若查询分页的起始偏移量为10000及之后的数据，可能出现什么问题？应如何解决？\n2022年\n出现12次\n\n50.请介绍MySQL中的脏读、不可重复读、幻读的概念，以及如何解决这些并发安全问题和MVCC的原理\n2025年\n出现11次\n\n51.请简述数据库中redo log和undo log的作用\n2024年\n出现11次\n\n52.如何查看MySQL中SQL语句的执行计划\n2024年\n出现11次\n\n53.请解释索引并说明索引的分类\n2024年\n出现11次\n\n54.主键、外键和索引的区别是什么？\n2026年\n出现10次\n\n55.请讲解redo log、undo log、binlog，并说明如何保证redo log和binlog的逻辑一致性\n2025年\n出现10次\n\n56.建立索引的原则有哪些\n2024年\n出现10次\n\n57.请描述MySQL中查询语句的执行顺序\n2023年\n出现10次\n\n58.请介绍索引底层的数据结构\n2023年\n出现10次\n\n59.请说明为什么MySQL的可重复读（RR）隔离级别能解决重复读问题，而读已提交（RC）隔离级别不能\n2025年\n出现9次\n\n60.联合索引在数据存储层面是如何实现的\n2024年\n出现9次\n\n61.在MySQL中，添加索引后查询仍然很慢的原因有哪些\n2024年\n出现9次\n\n62.请解释覆盖索引的概念和作用\n2022年\n出现9次\n\n63.对于索引为（a,b,c）的覆盖索引，查询条件为`WHERE a=1 AND b>2 AND c=3`时，用到了哪些索引\n2022年\n出现9次\n\n64.在MySQL中，如何解决死锁问题？\n2026年\n出现8次\n\n65.undo log如何保证事务的原子性\n2025年\n出现8次\n\n66.Mysql中的加锁机制是怎样的？请具体说明\n2024年\n出现8次\n\n67.在可重复读隔离级别中如何解决幻读问题\n2024年\n出现8次\n\n68.对于SQL语句`SELECT a FROM b WHERE c = 1 AND d = 2`，若字段`c`的区分度很小、字段`d`的区分度很大，应如何为表`b`建立索引\n2024年\n出现8次\n\n69.InnoDB的默认隔离级别是什么，在该隔离级别下是否一定不会读错数据\n2023年\n出现8次\n\n70.请说明数据库的事务隔离级别，并指出其默认的事务隔离级别\n2022年\n出现8次\n\n71.MySQL多表查询中有哪些连接方式？\n2026年\n出现7次\n\n72.如何创建联合索引？请举例说明\n2026年\n出现7次\n\n73.MySQL与MongoDB之间最基本的差别是什么?\n2026年\n出现7次\n\n74.Oracle使用索引查询一定能提高查询性能吗？\n2026年\n出现7次\n\n75.MySQL优化器如何选择执行哪条索引\n2024年\n出现7次\n\n76.请谈谈你的SQL水平，是否熟悉SQL开窗函数？若熟悉，请举例说明你使用过的开窗函数及其应用场景\n2024年\n出现7次\n\n77.请说明MVCC结合Next-Key Lock是如何解决幻读问题的\n2023年\n出现7次\n\n78.SQL查询语句逻辑正确但执行缓慢，应如何排查与优化？\n2023年\n出现7次\n\n79.如何实现主从数据库同步\n2023年\n出现7次\n\n80.对表设计索引需注意哪些细节？多表查询时如何进行索引优化\n2023年\n出现7次\n\n81.请简述MySQL中varchar和char的区别\n2022年\n出现7次\n\n82.MySQL自增主键在实际使用中可能遇到哪些问题\n2026年\n出现6次\n\n83.MySQL中乐观锁与悲观锁的实现方式、使用悲观锁的注意事项、独占记录排他锁的实现，以及A持有排他锁时其他线程是否会持续阻塞\n2025年\n出现6次\n\n84.什么是联合索引的最左前缀匹配原则？当查询条件为A = x AND C = z AND B = y时，能否匹配到（A,B,C）联合索引？为什么？\n2024年\n出现6次\n\n85.联合索引的字段顺序应如何确定\n2024年\n出现6次\n\n86.使用EXPLAIN分析SQL语句时，需要关注哪些字段\n2024年\n出现6次\n\n87.分库分表的设计思路及分片键的选择依据\n2024年\n出现6次\n\n88.B+树为何将数据仅存储在叶子节点，而非叶子节点仅存储指针？\n2024年\n出现6次\n\n89.请说明sqlite和mysql的区别，以及它们分别适用于什么场景\n2024年\n出现6次\n\n90.什么是事务，事务是如何实现的\n2024年\n出现6次\n\n91.请说明`SELECT *`和`SELECT * FOR UPDATE`分别会在MySQL中加什么锁\n2024年\n出现6次\n\n92.请说明MySQL中插入数据的常用方法以及对应的性能优化策略\n2024年\n出现6次\n\n93.联合索引遵循最左匹配原则，若索引顺序为ABC，当WHERE条件为CBA时，该SQL语句是否会使用该联合索引\n2023年\n出现6次\n\n94.SQL JOIN 有几种类型？请分别说明它们的区别\n2023年\n出现6次\n\n95.请阐述SQL JOIN的底层逻辑\n2023年\n出现6次\n\n96.请阐述事务的概念，并说明数据库中如何实现事务的原子性（A）、一致性（C）、隔离性（I）和持久性（D）特性\n2022年\n出现6次\n\n97.RocketMQ分布式事务支持机制的底层原理\n2026年\n出现5次\n\n98.B树和B+树的时间复杂度是否存在区别？若存在，具体差异是什么\n2025年\n出现5次\n\n99.慢查询会导致哪些后果，对上下游链路有什么影响\n2025年\n出现5次\n\n100.MySQL中长事务是如何保证数据强一致性的\n2024年\n出现5次",
+  "redis": "1.比较RDB和AOF持久化方式的区别，并说明为什么Redis提供第三种混合持久化方式\n2023年\n出现110次\n\n2.谈一谈缓存穿透、缓存击穿和缓存雪崩的概念及对应的解决办法\n2026年\n出现72次\n\n3.请介绍Redis的高阶数据类型\n2024年\n出现65次\n\n4.在黑马点评项目中，如何保证Redis与数据库的数据一致性\n2024年\n出现60次\n\n5.说明Redis有序集合（zset）的底层结构，并解释其使用跳表而非红黑树的原因\n2024年\n出现52次\n\n6.请详细解释Redis为什么快\n2023年\n出现44次\n\n7.请说明 Redis 的过期删除策略和内存淘汰策略\n2023年\n出现42次\n\n8.当获取Redis锁后，针对锁超时未释放的情况应如何设置超时时间？若因业务执行卡住导致锁超时，又该如何处理\n2025年\n出现34次\n\n9.Redis 的缓存穿透是什么，有什么危害，如何避免\n2024年\n出现34次\n\n10.Redis中的大Key会带来哪些问题？应如何解决？\n2023年\n出现34次\n\n11.订单系统设计中，如何保证同一订单被多个用户争抢时仅生成一个订单？请介绍基于单机的Redis锁并说明如何将其升级为分布式锁；若不使用Redis，应如何实现分布式锁？请对比ZooKeeper与Redis在实现分布式锁过程中的优劣\n2023年\n出现33次\n\n12.请说明项目中使用了哪些 Redis 数据结构，为什么在项目中使用哈希结构，Redis 中哈希数据结构比 String 有哪些好处，并举例说明这些好处的应用情况\n2025年\n出现26次\n\n13.请说明Redis中提高并发读能力的方法，分析主从集群中主从节点间的数据同步是否存在延迟，若有任务需读取实时数据但从节点未及时同步应如何处理\n2024年\n出现26次\n\n14.Redis字典（Dict）的结构是怎样的？\n2026年\n出现24次\n\n15.在用户频繁更新自身信息的场景下，如何保证Redis与数据库的缓存一致性\n2024年\n出现24次\n\n16.请阐述 Redis Stream 的底层实现\n2023年\n出现24次\n\n17.Redis是单线程的，为什么还能高效运行\n2024年\n出现23次\n\n18.Redis 如何实现高可用？\n2026年\n出现21次\n\n19.请阐述Redis的数据结构、缓存实现机制，以及缓存\"三兄弟\"问题（缓存穿透、缓存击穿、缓存雪崩）的解决方法\n2024年\n出现19次\n\n20.Redis 的 set 数据结构底层实现原理是什么\n2024年\n出现18次\n\n21.Redis 6.0 多线程的实现机制\n2026年\n出现16次\n\n22.Redis的String类型使用了什么数据结构，SDS有什么特点，以及SDS是如何实现扩容的\n2024年\n出现14次\n\n23.Redis主从同步的流程是什么，全量复制在什么情况下会触发\n2024年\n出现14次\n\n24.设计分布式锁需考虑哪些关键问题？请结合Redis分布式锁及Redisson底层原理说明\n2022年\n出现14次\n\n25.跳表的具体底层实现是怎样的\n2022年\n出现13次\n\n26.用返回空对象解决缓存穿透问题时，为什么不使用本地缓存？还有哪些解决缓存穿透问题的方法？\n2025年\n出现12次\n\n27.Redis中键过期的底层原理是什么？\n2024年\n出现12次\n\n28.请详细介绍Redis的AOF持久化机制，并分析其是否存在性能问题\n2024年\n出现12次\n\n29.Redis与ZooKeeper实现分布式锁的区别是什么\n2025年\n出现11次\n\n30.Redis从节点长时间宕机恢复后如何同步数据\n2023年\n出现11次\n\n31.Redis 相比 Memcached 有哪些核心优势？\n2026年\n出现10次\n\n32.请详细讲解Redis哨兵模式及哨兵的作用\n2025年\n出现10次\n\n33.Redis更新缓存的策略有哪些\n2024年\n出现10次\n\n34.Redis集群新增或删除节点后，如何解决可能引发的雪崩现象？\n2024年\n出现9次\n\n35.跳表的结构和时间复杂度是怎样的\n2024年\n出现9次\n\n36.请列举Redis支持的数据类型及你实际使用过的原子命令\n2024年\n出现8次\n\n37.在秒杀项目中，若先扣减Redis缓存库存后、更新数据库库存前发生异常，应如何解决该数据不一致问题\n2023年\n出现8次\n\n38.在实习中你在哪些场景用到了Redis？Redis的大key问题有哪些解决方法？Redis的底层实现原理是什么？\n2025年\n出现7次\n\n39.当Redis性能变慢时，如何进行问题定位与性能优化？\n2025年\n出现7次\n\n40.Redis中AOF重写是异步还是同步的？若为异步，主线程写入新数据时该如何处理\n2024年\n出现7次\n\n41.请介绍Redis的数据类型和数据结构，说明Redis分片数据的传输方式及一致性哈希问题\n2024年\n出现7次\n\n42.如何通过Redis实现点赞功能？点赞数据除了存储在Redis中，是否还需要存储在其他地方\n2023年\n出现7次\n\n43.Redis 集群中节点间的数据复制机制是怎样的？\n2022年\n出现7次\n\n44.请谈谈你对缓存策略（如Redis、Memcached）在高并发系统中的应用及优化方法的理解\n2026年\n出现6次\n\n45.请详细说明LRU和LFU缓存淘汰策略的区别\n2025年\n出现6次\n\n46.使用Redis实现分布式锁时，应使用什么命令，以及如何设置锁的TTL\n2025年\n出现6次\n\n47.Redis分布式锁过期但业务逻辑未执行完的解决思路\n2024年\n出现6次\n\n48.请说明ZSet的底层数据结构，以及ZSet如何确定某个元素的排名\n2024年\n出现6次\n\n49.是否使用过分布式锁？请说明Redisson的加锁与解锁操作\n2024年\n出现6次\n\n50.如果Redis中已存在的某个数据突变为热点key（且不允许分片），应如何处理？\n2024年\n出现6次\n\n51.简述 Redis 的网络模型\n2024年\n出现6次\n\n52.介绍Redis的数据结构、集群数据分配方式和过期删除策略\n2023年\n出现6次\n\n53.Redis集群有哪些模式，各模式下是如何实现选举的\n2023年\n出现6次\n\n54.Redis 是否可以实现消息队列？有哪些实现方式？如果让你选择，你会优先选择哪种？\n2022年\n出现6次\n\n55.简述Redis中默认的数据库数量及各数据库的作用\n2022年\n出现6次\n\n56.Redis部署在项目中有哪些好处\n2024年\n出现5次\n\n57.使用SETNX实现分布式锁时，两个线程同时访问的极端情况下是否都能获取到锁\n2024年\n出现5次\n\n58.请对比跳表和红黑树\n2024年\n出现5次\n\n59.当Redis内存限制即将达到上限时，写入一个较大的键值对会发生什么\n2024年\n出现5次\n\n60.说明ZSet（有序集合）的典型应用场景\n2024年\n出现5次\n\n61.为什么要使用二级缓存？在Redis分布式场景下，担心缓存过期问题时，将过期时间设置得更长是否可行？\n2024年\n出现5次\n\n62.分析Redis hash结构的缺点\n2023年\n出现5次\n\n63.Redis中如何保证多条写入命令的原子性执行？\n2025年\n出现4次\n\n64.Redis做消息队列与Kafka的区别是什么\n2024年\n出现4次\n\n65.Redis ZSet 数据结构如何保证有序性，其相关操作的时间复杂度是多少\n2024年\n出现4次\n\n66.如何实现分布式锁，实现分布式锁有哪些手段？\n2024年\n出现4次\n\n67.请说明Redis的事务是否可以保证隔离性，并说明原因\n2023年\n出现4次\n\n68.Redis中压缩列表与跳跃表的数据结构区别\n2026年\n出现3次\n\n69.Redis事务是否支持回滚？\n2026年\n出现3次\n\n70.Redisson限流操作的底层实现原理是什么\n2025年\n出现3次\n\n71.Redis实现分布式锁时，Lua脚本相比普通命令调用的优势是什么？请用伪代码说明防误删逻辑\n2025年\n出现3次\n\n72.Redis使用Lua脚本有什么缺点\n2024年\n出现3次\n\n73.在Redis进行RDB持久化时，主进程中发生更改的键值会以新值还是旧值写入RDB文件\n2024年\n出现3次\n\n74.Redis基于LRU淘汰策略的具体执行机制是什么\n2024年\n出现3次\n\n75.如何在Redis中存储用户购物车信息？\n2024年\n出现3次\n\n76.数据库分布式锁如何保证原子性？\n2024年\n出现3次\n\n77.跳表是如何进行搜索的\n2023年\n出现3次\n\n78.简述 Redis Sentinel 集群的原理与作用\n2023年\n出现3次\n\n79.设计实现用户查询实时排名（接口5000qps、数据量10e，可使用Redis有序集合、集群模式、MQ等）\n2022年\n出现3次\n\n80.在Redis中，若未部署哨兵机制，从节点如何感知主节点已故障？\n2025年\n出现2次\n\n81.当 Redis 服务不可用时，如何进行服务降级\n2024年\n出现2次\n\n82.Redis Cluster 如何基于哈希槽分配命令到对应节点执行\n2024年\n出现2次\n\n83.解释在已使用synchronized同步锁的情况下仍需使用Redis分布式锁的原因\n2024年\n出现2次\n\n84.请介绍Redis日志的写入流程\n2022年\n出现2次\n\n85.Redis 中每个操作写入日志对性能有何影响，如何避免该影响\n2022年\n出现2次\n\n86.SpringBoot如何集成Redis作为缓存存储？\n2026年\n出现0次\n\n87.Redis在什么情况下会出现阻塞，应如何解决？\n2026年\n出现0次\n\n88.Redis集群方案在什么情况下会导致整个集群不可用？\n2026年\n出现0次\n\n89.请说明分布式锁的实现方式、过期时间的设置以及如何保证释放锁的原子性，并阐述续期原理\n2025年\n出现0次\n\n90.为什么要使用Redis？内存资源有限的情况下，为何不直接访问数据库表？\n2024年\n出现0次\n\n91.Redis中String类型的key访问操作的时间复杂度是多少\n2024年\n出现0次\n\n92.Redis缓存会落库吗？请举例说明，是否设置了过期时间\n2024年\n出现0次\n\n93.Redis的ZSet中分数相同时，插入顺序不同会如何排序？在排行榜场景中，若要让相同分数的元素按插入时间早的排在前面，应如何操作？\n2023年\n出现0次\n\n94.为什么Redis需要集群？单节点部署会存在哪些问题\n2023年\n出现0次\n\n95.Redis有哪几种去重方式，每种方式的优缺点是什么\n2023年\n出现0次\n\n96.为什么将配置信息存储在Redis中，而不存储在JVM内存中\n2023年\n出现0次\n\n97.当大量请求执行UPDATE语句时，说明优化方法，并分析引入Redis后的数据一致性问题\n2022年\n出现0次\n\n98.Redis支持的Java客户端有哪些，官方推荐使用哪个？\n2022年\n出现0次\n\n99.Jedis 与 Redisson 对比有什么优缺点?\n2022年\n出现0次",
+  "spring": "1.请详细阐述Spring中Bean的加载、初始化及注册到IOC容器的过程，涉及BeanDefinition、BeanFactory的细节\n2023年\n出现45次\n\n2.Spring IoC的实现机制是什么？\n2026年\n出现41次\n\n3.Spring Boot条件注解的实现原理是什么\n2022年\n出现33次\n\n4.Spring 框架中 Bean 创建过程是如何解决循环依赖问题的？\n2024年\n出现30次\n\n5.请说明基于Spring AOP实现事务管理的原理\n2022年\n出现19次\n\n6.请阐述AOP的原理以及动态代理的JDK和CGLIB实现方式\n2023年\n出现15次\n\n7.AutoWired 与 Resource 的区别\n2026年\n出现14次\n\n8.请举例说明Spring框架中的设计模式及其应用场景，并说明你在项目中是如何应用这些设计模式的、有什么优势以及基于什么理由选择使用\n2023年\n出现11次\n\n9.AOP和IOC之间的关系是什么\n2024年\n出现9次\n\n10.请说明Spring Boot中@EnableAutoConfiguration注解的自动装配过程\n2024年\n出现9次\n\n11.请阐述对Spring IOC、AOP的理解，说明Bean的生命周期以及循环依赖问题\n2024年\n出现8次\n\n12.cglib动态生成的代理类如何加载进JVM？请结合类加载机制进行介绍\n2024年\n出现8次\n\n13.BeanFactory 和 FactoryBean 有什么区别？\n2026年\n出现7次\n\n14.在 Spring 框架中，若单例 Bean 注入了原型 Bean，会发生什么情况\n2024年\n出现7次\n\n15.请说明Spring Bean的装配方式\n2022年\n出现7次\n\n16.SpringBoot项目中的事务传播行为有哪些？它们的含义是什么？\n2026年\n出现6次\n\n17.什么是Spring Boot Actuator？它有什么作用？\n2026年\n出现6次\n\n18.请解释IOC（控制反转）的概念，并说明Spring容器中Bean的初始化过程\n2025年\n出现6次\n\n19.请说明Spring事务与MySQL事务的关系\n2023年\n出现6次\n\n20.AOP 中切入点的切入原理是什么\n2024年\n出现5次\n\n21.控制反转（IoC）的原理是什么\n2024年\n出现5次\n\n22.@Transactional注解在哪些场景下会失效？针对这些失效场景应如何解决？\n2024年\n出现5次\n\n23.请介绍Spring Boot中@SpringBootApplication注解的底层原理以及spring-boot-starter依赖包的处理方式\n2024年\n出现5次\n\n24.请阐述你对Spring Boot中IOC（控制反转）的理解\n2023年\n出现5次\n\n25.请阐述@Transactional注解的底层实现原理\n2025年\n出现4次\n\n26.在Spring中，使用this调用类的方法时，事务是否生效，为什么\n2024年\n出现4次\n\n27.在哪些场景中会使用到AOP\n2024年\n出现4次\n\n28.Spring三级缓存中代理对象的作用是什么\n2024年\n出现4次\n\n29.Spring配置的原理是什么\n2023年\n出现4次\n\n30.Spring单例模式是否存在并发安全问题，若存在应如何解决\n2023年\n出现4次\n\n31.请介绍Spring中bean的作用域\n2023年\n出现4次\n\n32.Spring依赖注入（DI）的核心原理是什么\n2023年\n出现4次\n\n33.请阐述Spring声明式事务的实现原理，并列举导致事务失效的常见场景\n2022年\n出现4次\n\n34.简述Spring MVC的Controller是否为单例模式？\n2026年\n出现3次\n\n35.AOP的底层实现原理是什么？若实现一个AOP注解用于记录方法执行时间，部分方法未输出记录，请从底层源码角度分析原因\n2025年\n出现3次\n\n36.Spring Boot循环依赖问题的解决方式及三级缓存机制\n2025年\n出现3次\n\n37.当YAML和Properties配置文件同时存在时，Spring Boot如何处理配置加载\n2025年\n出现3次\n\n38.请说明Spring事务隔离级别用于解决的问题及其原理\n2024年\n出现3次\n\n39.三级缓存解决循环依赖时，三级缓存每一级分别存储什么内容\n2024年\n出现3次\n\n40.Spring 容器的管理机制及所使用的数据结构\n2024年\n出现3次\n\n41.@Autowired是按类型还是按名称注入的？@Qualifier的作用是什么\n2024年\n出现3次\n\n42.Bean默认是单例还是多例，如何设置为多例\n2023年\n出现3次\n\n43.简述Spring Security的工作流程\n2022年\n出现3次\n\n44.Spring中的@Transactional注解支持事务嵌套吗\n2022年\n出现3次\n\n45.IOC容器为何无法解决构造函数循环依赖问题\n2022年\n出现3次\n\n46.什么情况下Spring AOP会失效，如何解决？\n2026年\n出现2次\n\n47.谈谈Spring AOP通知注解的执行顺序\n2026年\n出现2次\n\n48.SpringBoot中如何自定义Starter？\n2026年\n出现2次\n\n49.简述Spring三级缓存的底层原理，并结合源码和Bean创建流程进行说明\n2025年\n出现2次\n\n50.为什么在Spring中使用三级缓存解决循环依赖，而不使用二级缓存？已知二级缓存可解决循环依赖问题，三级缓存的作用是保证循环依赖场景下与AOP代理对象的一致性\n2025年\n出现2次\n\n51.在Spring事务传播机制下，事务A调用事务B时B报错，事务A是否回滚及原因分析（需考虑默认传播机制、异常捕获与否的差异及REQUIRES_NEW等隔离实现）\n2025年\n出现2次\n\n52.请说明拦截器、过滤器和AOP的区别与联系\n2025年\n出现2次\n\n53.为什么Spring Boot中默认单例模式的懒汉式创建大概率线程不安全？如何保证单例的唯一性？\n2025年\n出现2次\n\n54.请解释代理对象的概念，以及为什么使用二级缓存无法解决循环依赖问题\n2025年\n出现2次\n\n55.项目启动过程中循环依赖的定义、产生原因及避免/解决方法\n2024年\n出现2次\n\n56.Spring事务有几种实现形式？声明式事务包含哪些形式？是否了解其XML配置形式？\n2024年\n出现2次\n\n57.Spring 如何整合 MyBatis？请说明启动时的整合逻辑（含源码层面的整合实现、涉及的设计模式、具体类与方法及执行流程）\n2024年\n出现2次\n\n58.请说明Spring Task的原理以及如何实现定时任务\n2024年\n出现2次\n\n59.SpringBoot在Controller、Service等各层用到哪些注解，Mapper层还有哪些注解\n2024年\n出现2次\n\n60.请说明IOC的底层实现原理\n2024年\n出现2次\n\n61.分析拦截器与面向切面编程（AOP）的相似之处\n2024年\n出现2次\n\n62.请简述AOP的概念、作用和使用方法，口述一个记录日志的使用过程，并说明如何设计一个AOP以及涉及的设计模式\n2024年\n出现2次\n\n63.Spring中数据源的加载机制及按需加载实现方式\n2024年\n出现2次\n\n64.请阐述Spring中Bean的生命周期，以及Bean后置处理器在其中的作用\n2024年\n出现2次\n\n65.在 Spring AOP 中，如何控制切面的执行顺序？\n2023年\n出现2次\n\n66.Spring Boot中如何实现全局异常拦截\n2023年\n出现2次\n\n67.请阐述Spring Boot中MyBatis的执行流程\n2023年\n出现2次\n\n68.Spring Cloud与Spring Boot的核心区别是什么\n2023年\n出现2次\n\n69.请阐述Spring中Bean如何实现线程安全\n2023年\n出现2次\n\n70.静态方法如何获取Spring容器中的ApplicationContext\n2022年\n出现2次\n\n71.请列举 Spring 框架中常用的核心注解，并说明 @Autowired 和 @Resource 这两个注解的区别\n2022年\n出现2次\n\n72.请说明Spring拦截器的实现原理\n2022年\n出现2次\n\n73.Spring 中 Aware 接口的作用是什么？\n2026年\n出现0次\n\n74.请简述Spring MVC的拦截器与Filter过滤器有哪些区别？\n2026年\n出现0次\n\n75.请简述Spring MVC的五大核心组件\n2026年\n出现0次\n\n76.解释一下Spring中的@Enable*注解的原理?\n2026年\n出现0次\n\n77.SpringBoot支持哪些嵌入式Web服务器？默认使用哪一个？\n2026年\n出现0次\n\n78.Spring 中常用的 ApplicationContext 实现类有哪些？\n2026年\n出现0次\n\n79.Spring框架是如何实现观察者模式的？请举例说明。\n2026年\n出现0次\n\n80.请解释Spring Boot中BeanPostProcessor的工作原理\n2025年\n出现0次\n\n81.Spring依赖注入的方式（构造器注入、Setter注入、字段注入）及推荐实践是什么？\n2025年\n出现0次\n\n82.Spring生成的bean与直接通过new关键字创建的对象有何区别\n2025年\n出现0次\n\n83.AOP实现自动填充的具体实现方式\n2025年\n出现0次\n\n84.Spring三级缓存中，构造方法注入是否会引发循环依赖问题？\n2025年\n出现0次\n\n85.简述三种依赖注入的方式及其优缺点\n2025年\n出现0次\n\n86.使用Spring Task实现超时取消订单的方法是什么\n2025年\n出现0次\n\n87.SpringBootApplication注解能否被替代？\n2025年\n出现0次\n\n88.是否写过Spring Boot Starter？其他项目如何使用该Starter？以及如何扫描到该Starter中的包？\n2025年\n出现0次\n\n89.Spring Boot配置文件有哪两种常用格式？你通常倾向于使用哪种格式，原因是什么？\n2025年\n出现0次\n\n90.简述Spring Boot的自动装配原理、Bean的生命周期及Bean的销毁时机\n2025年\n出现0次\n\n91.Spring Boot中Bean是如何被扫描到的\n2025年\n出现0次\n\n92.介绍一下Spring Task如何实现超时订单检测\n2025年\n出现0次\n\n93.@Bean注解的作用是什么、如何使用，以及它是否线程安全？\n2025年\n出现0次\n\n94.在 Spring Boot 中实现单例模式的最佳实践是什么\n2025年\n出现0次\n\n95.阐述为什么需要IoC容器，若没有该容器需要自己管理的内容以及好处\n2025年\n出现0次\n\n96.说明IoC和注解之间的关系，带注释的代码是否能实现IoC\n2025年\n出现0次\n\n97.Spring中META-INF/spring.factories文件里的类通过什么方式加载\n2025年\n出现0次\n\n98.描述一下Spring Bean从初始到销毁的整个过程\n2025年\n出现0次\n\n99.为什么要使用IOC，自己管理Bean不行吗\n2025年\n出现0次\n\n100.不使用扫描的情况下，如何发现相关的 Bean\n2025年\n出现0次",
+  "操作系统": "1.进程和线程的区别是什么？为什么进程调度的开销更大？\n2025年\n出现255次\n\n2.分析死锁产生的原因并说明其解决方案\n2024年\n出现119次\n\n3.堆和栈中分别存储什么？\n2026年\n出现72次\n\n4.什么是用户态和内核态\n2026年\n出现53次\n\n5.请阐述线程和进程的相关概念\n2024年\n出现47次\n\n6.解释一下虚拟内存，它解决了什么问题？\n2025年\n出现43次\n\n7.操作系统中有哪些类型的进程调度算法？\n2026年\n出现37次\n\n8.线程有哪几种状态以及状态间的转换条件是什么\n2024年\n出现27次\n\n9.请阐述操作系统的内存管理机制\n2024年\n出现26次\n\n10.请阐述重载与重写的区别，以及线程与进程的区别\n2022年\n出现25次\n\n11.进程之间访问共享内存的同步机制有哪些，如何实现\n2025年\n出现24次\n\n12.在并发环境下使用Map时如何保证线程安全\n2023年\n出现24次\n\n13.IO多路复用的核心组件及底层实现是什么？\n2024年\n出现22次\n\n14.请解释死锁的四个必要条件\n2023年\n出现22次\n\n15.进程切换时需要恢复哪些上下文信息\n2025年\n出现21次\n\n16.请描述Java内存模型，并说明Java中出现内存泄漏时如何进行排查与处理\n2025年\n出现18次\n\n17.如何使用信号量实现进程与线程间的通信\n2022年\n出现18次\n\n18.请说明自旋锁的工作原理、适用场景和优缺点\n2023年\n出现16次\n\n19.简述页面置换算法\n2024年\n出现15次\n\n20.项目中如何使用多线程\n2022年\n出现15次\n\n21.ThreadLocal 如何防止内存泄漏？\n2026年\n出现13次\n\n22.线程切换时是否涉及内核态与用户态的状态变化\n2024年\n出现13次\n\n23.进程间通信的方法有哪些？\n2022年\n出现13次\n\n24.请谈谈你对Java 21中虚拟线程的理解\n2024年\n出现12次\n\n25.并发和并行的核心区别是什么？\n2026年\n出现11次\n\n26.线程共享了进程的哪些资源，为什么能够共享，其底层实现是什么\n2025年\n出现11次\n\n27.请解释互斥锁（Mutex）的底层原理\n2024年\n出现11次\n\n28.解释虚拟内存与物理内存的区别，说明虚拟内存的优势及降低内存碎片的原理\n2024年\n出现11次\n\n29.请说明在什么情况下会存在线程安全性问题，以及如何解决？请具体阐述\n2023年\n出现11次\n\n30.什么是\"零拷贝\"？其作用是什么？\n2026年\n出现10次\n\n31.请简述IO多路复用的两种触发方式\n2024年\n出现10次\n\n32.请说明僵尸进程和孤儿进程的概念\n2024年\n出现10次\n\n33.请阐述内存泄漏的产生原理及其危害\n2024年\n出现9次\n\n34.简述进程同步机制，以及常见锁的类型和区别\n2023年\n出现9次\n\n35.多线程场景下共享资源访问存在哪些问题？如何解决这些问题？\n2023年\n出现9次\n\n36.简述操作系统中的缺页中断（Page Fault）\n2022年\n出现9次\n\n37.多路IO复用的优势是什么？请将其与多进程、多线程进行对比\n2025年\n出现8次\n\n38.多线程场景下如何通过同步机制实现数据一致性\n2024年\n出现8次\n\n39.请说明虚拟内存地址映射为物理地址的过程\n2024年\n出现8次\n\n40.阐述对使用继承Thread类和实现Runnable接口创建线程的理解及两者区别\n2023年\n出现8次\n\n41.虚拟内存的概念、设计原因及实现的数据结构\n2023年\n出现8次\n\n42.解释页表的作用，并描述缺页中断的处理过程\n2023年\n出现8次\n\n43.操作系统中进程与线程的区别是什么？\n2022年\n出现8次\n\n44.你通常如何排查线上Java应用的OOM（内存溢出）问题？\n2026年\n出现7次\n\n45.请描述Linux x86_64系统中进程地址空间的组成区域及其作用\n2025年\n出现7次\n\n46.为什么操作系统需要虚拟内存？一个32位系统中配置了2G物理内存，对应的虚拟地址空间大小是多少？为什么仅2G物理内存的32位系统，通过虚拟内存技术能为应用程序提供4G的可用内存？多出来的2G内存来自哪里？\n2025年\n出现7次\n\n47.何时使用线程开发，何时使用进程开发\n2025年\n出现7次\n\n48.什么情况下会发生内存泄漏，栈溢出是否属于内存泄漏\n2024年\n出现7次\n\n49.如何避免多个线程抢占共享资源\n2024年\n出现7次\n\n50.简述Java的内存分配（含方法区、栈区和堆区的存储情况）\n2023年\n出现7次\n\n51.请说明listen系统调用的底层实现（半连接队列与全连接队列）\n2022年\n出现7次\n\n52.为什么有了进程，还要有线程？\n2026年\n出现6次\n\n53.如何发现、定位并解决数据库死锁问题\n2024年\n出现6次\n\n54.进程在什么情况下会发生切换？\n2024年\n出现6次\n\n55.请描述进程地址空间\n2024年\n出现6次\n\n56.在单核CPU环境下，多个线程是否仍会存在线程安全问题？\n2024年\n出现6次\n\n57.从操作系统角度解释线程比进程切换更快的原因\n2023年\n出现6次\n\n58.进程间通信方式有哪些，你在实际开发中用得最多的是哪种？\n2023年\n出现6次\n\n59.谈谈你对信号量（Semaphore）的理解？\n2026年\n出现5次\n\n60.请阐述进程的状态流转，并说明进程阻塞等待时的具体状态及相关机制\n2025年\n出现5次\n\n61.请阐述进程调度的调度框架、调度类及对应的调度策略，并针对实时（RT）进程调度进行具体说明\n2025年\n出现5次\n\n62.请阐述互斥量和信号量的区别\n2025年\n出现5次\n\n63.请简述中断处理机制的流程与原理\n2024年\n出现5次\n\n64.如何避免死锁，具体使用什么算法\n2024年\n出现5次\n\n65.进程中的栈保存哪些内容\n2022年\n出现5次\n\n66.请介绍进程的内存模型\n2022年\n出现5次\n\n67.当宿主机CPU使用率过高时，如何判断占用CPU资源最多的进程？\n2025年\n出现4次\n\n68.栈空间是线程独占的吗\n2025年\n出现4次\n\n69.进程调度的常见算法有哪些？最短作业优先（SJF）算法可能存在什么问题，应如何解决？\n2024年\n出现4次\n\n70.请解释协程的概念，并说明其底层实现原理\n2024年\n出现4次\n\n71.在 Java 中如何实现线程间的同步，以及信号量的底层原理是什么\n2024年\n出现4次\n\n72.在数据库系统中，死锁的定义是什么，如何预防死锁？\n2024年\n出现4次\n\n73.请介绍操作系统内存管理中的页面淘汰算法，并详细说明LRU（最近最少使用算法）\n2023年\n出现4次\n\n74.请解释ThreadLocal（线程本地变量）的概念，并说明如何使用ThreadLocal实现一个本地缓存\n2023年\n出现4次\n\n75.进程内部有哪些区域是共享的？\n2022年\n出现4次\n\n76.如何解决进程死锁问题\n2022年\n出现4次\n\n77.线程有哪几种方式进入阻塞状态\n2022年\n出现4次\n\n78.如何用数组、链表模拟栈、队列、堆结构\n2022年\n出现4次\n\n79.请说明如何根据系统负载设计线程数量\n2022年\n出现4次\n\n80.fork()系统调用在内核中执行了哪些操作\n2022年\n出现4次\n\n81.栈内存为何比堆内存访问速度更快？能否让堆内存的访问速度超过栈内存？\n2025年\n出现3次\n\n82.请对比进程、线程、协程的特点、应用场景及效率\n2024年\n出现3次\n\n83.单核处理器能否实现并发和并行\n2024年\n出现3次\n\n84.进程在什么情况下会发生调度\n2024年\n出现3次\n\n85.多线程环境下数据竞争的处理方法有哪些\n2023年\n出现3次\n\n86.线程同步有哪些方式？请分别说明其特点（涉及读写锁、条件变量、互斥锁、信号量，需结合死锁相关分析）\n2023年\n出现3次\n\n87.在多线程通信且共享内存的场景下，如何在所有多线程结束后释放共享内存\n2022年\n出现3次\n\n88.进程中一个线程出现问题是否会影响到该进程\n2022年\n出现3次\n\n89.请阐述进程、线程和协程的区别，以及Go语言的GMP调度机制\n2025年\n出现2次\n\n90.内存管理的核心职责是什么？\n2024年\n出现2次\n\n91.在多线程编程中如何识别和避免死锁\n2024年\n出现2次\n\n92.请阐述进程虚拟地址空间的分布情况，kmalloc和vmalloc分别从哪里分配内存，发生缺页异常时如何判断访问的虚拟地址是合法还是非法的\n2023年\n出现2次\n\n93.请描述进程创建的流程\n2023年\n出现2次\n\n94.简述堆栈存放的内容\n2022年\n出现2次\n\n95.进程是操作系统分配资源的最小单位，这里的\"资源\"具体指什么\n2025年\n出现0次\n\n96.描述文件描述符（FD）与文件的关系，以及FD在用户态和内核态分别代表什么\n2024年\n出现0次\n\n97.请解释一下信号量和临界区\n2024年\n出现0次\n\n98.虚拟内存中用户态进程的地址空间是如何分配的\n2024年\n出现0次\n\n99.什么是死锁？在仅包含两个线程的场景下是否会发生死锁？\n2024年\n出现0次\n\n100.零拷贝有哪些实现方式\n2023年\n出现0次",
+  "数据结构与算法": "1.布隆过滤器的原理是什么？它的优点和缺陷分别是什么？\n2026年\n出现43次\n\n2.请阐述快速排序的原理及实现\n2024年\n出现38次\n\n3.哈希表冲突的解决办法有哪些？\n2026年\n出现34次\n\n4.请详细阐述数组和链表的异同，包括插入/增删操作的时间复杂度、适用场景、内存分配方式等方面\n2023年\n出现26次\n\n5.HashMap在JDK 1.7和JDK 1.8中有什么区别？当元素数量下降时，红黑树会变回链表吗？\n2023年\n出现24次\n\n6.平衡二叉树与红黑树的区别是什么？\n2026年\n出现21次\n\n7.拓扑排序的时间复杂度是多少\n2025年\n出现19次\n\n8.介绍排序算法的相关知识\n2024年\n出现19次\n\n9.简述什么是红黑树？\n2026年\n出现17次\n\n10.哈希表的实现原理是什么？\n2024年\n出现17次\n\n11.简述LRU（最近最少使用）算法的原理及实现过程\n2023年\n出现17次\n\n12.红黑树适合哪些使用场景？\n2026年\n出现15次\n\n13.简述HashMap的底层原理，在解决哈希冲突并保证查找效率时，除了红黑树还有什么办法（不考虑resize）\n2024年\n出现15次\n\n14.HashMap与TreeMap的查找时间复杂度对比及原因说明\n2024年\n出现13次\n\n15.已知二叉树的中序遍历和后序遍历，求该二叉树的层序遍历\n2024年\n出现13次\n\n16.常用排序算法的稳定性及时间复杂度分析\n2023年\n出现13次\n\n17.请解释快速排序的原理，并说明其最坏情况下的时间复杂度\n2025年\n出现10次\n\n18.请说明如何用栈实现队列，以及如何用队列实现栈\n2024年\n出现10次\n\n19.请阐述HashMap的底层原理，说明其这样设计的原因，以及为什么当链表长度为8时才将链表转换为红黑树，而不直接使用红黑树\n2024年\n出现9次\n\n20.判断快速排序和插入排序是否为稳定排序\n2024年\n出现9次\n\n21.布隆过滤器的误判率如何计算\n2024年\n出现7次\n\n22.简述哈希查找的时间复杂度\n2024年\n出现7次\n\n23.请阐述排序算法的时间复杂度/空间复杂度、核心原理，以及不同排序算法之间的适用场景与性能比较\n2023年\n出现7次\n\n24.你熟悉哪些排序算法？请谈谈快速排序的流程、排序过程中基准值（key）的选择策略，以及需要注意的优化点（如极端情况优化、三数取中、三路划分等）\n2024年\n出现6次\n\n25.列举稳定的排序算法有哪些\n2024年\n出现6次\n\n26.红黑树的底层原理是什么？\n2023年\n出现6次\n\n27.请讲解冒泡排序\n2023年\n出现6次\n\n28.十大排序算法中哪些是稳定的、哪些是不稳定的？如何判断排序算法的稳定性？\n2023年\n出现6次\n\n29.口述二叉树的层序遍历方法并编写实现代码\n2023年\n出现6次\n\n30.请说明使用红黑树的原因以及红黑树的结构\n2022年\n出现6次\n\n31.请介绍Java集合框架的主要类型，并分析ArrayList与LinkedList在插入操作和随机访问操作中的性能差异（含时间复杂度），以及实际开发中如何根据场景选择这两种集合。\n2025年\n出现5次\n\n32.请阐述归并排序的原理，并说明该排序算法是否稳定\n2024年\n出现5次\n\n33.如何维持平衡二叉树的平衡\n2023年\n出现5次\n\n34.请说明红黑树的实现原理，介绍红黑树的结构特征以及其查询时间复杂度保持稳定的原因\n2023年\n出现5次\n\n35.请介绍动态规划的原理、使用方法和实现方式\n2022年\n出现5次\n\n36.在快速排序中，常见的优化方法有哪些\n2022年\n出现5次\n\n37.如何解决布隆过滤器的删除问题？\n2025年\n出现4次\n\n38.请阐述数据结构中栈和队列的定义、区别，分别说明栈和队列的应用场景，若队列发生插入操作，队列会有什么变化\n2024年\n出现4次\n\n39.请实现插入排序算法\n2024年\n出现4次\n\n40.如何判断有向图是否存在环？请结合拓扑排序的方法进行说明\n2024年\n出现4次\n\n41.判断一棵二叉树是否为对称二叉树\n2024年\n出现4次\n\n42.请阐述拉链法和开放寻址法两种哈希冲突解决方法的实现原理\n2024年\n出现4次\n\n43.实现链表的归并排序\n2024年\n出现4次\n\n44.请对比红黑树与二叉查找树，并说明红黑树的高度差特点\n2024年\n出现4次\n\n45.请对比红黑树和链表的查询效率\n2024年\n出现4次\n\n46.列举常见的数据结构，简述数组和链表的区别、适用场景，以及数组查询时间复杂度为O(1)和扩容较麻烦的原因\n2023年\n出现4次\n\n47.请解释布隆过滤器，并说明如何减少其误判\n2023年\n出现4次\n\n48.请比较贪心算法和动态规划的区别\n2023年\n出现4次\n\n49.哈希表的扩容机制是怎样的，其初始长度通常是多少\n2023年\n出现4次\n\n50.Sorted set底层为什么用跳跃表而不是平衡树、红黑树\n2022年\n出现4次\n\n51.快排为什么会退化到O(n²)的时间复杂度？\n2022年\n出现4次\n\n52.插入排序、快速排序、堆排序的平均时间复杂度分别是多少？\n2022年\n出现4次\n\n53.数据结构中数组与链表的区别是什么\n2022年\n出现4次\n\n54.字符串查找算法中，KMP算法的时间复杂度是多少，其核心思想是什么\n2025年\n出现3次\n\n55.请阐述分治法和动态规划的区别\n2025年\n出现3次\n\n56.手写堆排序\n2024年\n出现3次\n\n57.请说明树与二叉树之间如何进行转换\n2024年\n出现3次\n\n58.请阐述你对二叉树的理解，并列举常见的二叉树类型\n2024年\n出现3次\n\n59.请说明ArrayList的复制是如何实现的，如果自己设计会怎样实现，该实现的时间复杂度是多少\n2024年\n出现3次\n\n60.设计一个unordered_map及高性能哈希表（含哈希表长度、冲突避免与均匀分布、重哈希策略、哈希函数设计等）\n2024年\n出现3次\n\n61.请口述LRU缓存的实现思路；若不使用链表，还可采用哪些数据结构实现\n2022年\n出现3次\n\n62.请解释为什么红黑树在插入和删除操作后迭代器不会失效\n2024年\n出现2次\n\n63.计算二叉树的最大路径和\n2024年\n出现2次\n\n64.怎样实现一个LRU缓存？\n2023年\n出现2次\n\n65.请说明ArrayList.sort()方法的底层排序算法\n2023年\n出现2次\n\n66.请介绍哈希算法，如何避免哈希冲突，以及如何保证哈希值尽可能均匀分布\n2024年\n出现0次\n\n67.在哈希表的实现中，除了拉链法还有哪些实现方式\n2024年\n出现0次\n\n68.请说明动态规划算法的缺点\n2022年\n出现0次",
+  "计网": "1.为什么TCP连接建立不是两次握手\n2026年\n出现293次\n\n2.请对比HTTP和HTTPS的核心区别\n2025年\n出现111次\n\n3.请简述TCP的可靠性实现机制\n2024年\n出现107次\n\n4.HTTP基于哪个协议，以及HTTP和HTTPS的区别是什么\n2024年\n出现102次\n\n5.请描述在浏览器中输入域名后，从用户输入到页面完全加载的完整处理过程\n2024年\n出现101次\n\n6.HTTP GET请求与HEAD请求的区别是什么\n2024年\n出现97次\n\n7.请简述 OSI 七层模型\n2026年\n出现87次\n\n8.请简要介绍HTTP协议\n2024年\n出现78次\n\n9.对比 HTTP 1.1 和 HTTP 2.0 的核心区别，并说明 HTTP 2.0 的关键优化点\n2022年\n出现78次\n\n10.请解释TCP的滑动窗口控制机制是怎样的\n2023年\n出现76次\n\n11.简述HTTPS的加密方式\n2022年\n出现69次\n\n12.请介绍常见的HTTP响应码\n2023年\n出现50次\n\n13.HTTP请求中除协议版本号外还包含哪些内容\n2022年\n出现43次\n\n14.请求一个HTTPS URL的过程是怎样的\n2022年\n出现40次\n\n15.1开头的HTTP状态码有哪些，其应用场景是什么\n2023年\n出现38次\n\n16.请解释TCP的粘包、拆包现象以及对应的解决方法\n2025年\n出现32次\n\n17.网络编程中epoll与select的区别是什么？\n2023年\n出现32次\n\n18.TCP协议位于计算机网络模型的哪一层\n2024年\n出现31次\n\n19.DNS在传输层使用的协议是什么\n2024年\n出现29次\n\n20.TCP 四次挥手过程中最后一次挥手后进入的 TIME_WAIT 状态有什么作用？若不考虑可靠传输的条件，该状态存在哪些弊端？\n2022年\n出现29次\n\n21.简述流量控制与拥塞控制的区别\n2025年\n出现28次\n\n22.请阐述对HTTP缓存的理解，说明如何配置HTTP缓存，以及如何判断HTTP缓存生效\n2024年\n出现26次\n\n23.使用UDP进行帧同步时，如何实现可靠UDP\n2024年\n出现26次\n\n24.请介绍HTTPS的建立过程，需涉及公私钥和随机数的使用，以及后续采用对称加密而非非对称加密的原因\n2022年\n出现24次\n\n25.请详细描述HTTPS握手的过程\n2025年\n出现22次\n\n26.请阐述TCP/IP协议族与OSI参考模型的区别\n2025年\n出现21次\n\n27.HTTP长连接与短连接的适用场景是什么\n2026年\n出现20次\n\n28.请简述QUIC协议，并说明在已有TCP协议的情况下，为何还需要设计QUIC这一可靠传输协议\n2024年\n出现20次\n\n29.请说明3xx HTTP状态码的含义\n2022年\n出现18次\n\n30.什么是WebSocket？它与传统HTTP通信相比有哪些优势？\n2026年\n出现17次\n\n31.请简述DNS查询的过程\n2024年\n出现17次\n\n32.TCP是如何保证传输数据完整性的\n2022年\n出现16次\n\n33.说明WebSocket的底层实现原理、长连接保持机制，以及客户端IP变化时的处理方式\n2025年\n出现15次\n\n34.HTTP升级到WebSocket的实现机制及使用的具体命令是什么\n2025年\n出现13次\n\n35.请列举计算机网络应用层的协议，阐述OSI七层参考模型，并说明IP地址与MAC地址的转换方法\n2024年\n出现13次\n\n36.除了GET和POST请求，还有哪些HTTP请求方法，它们的用途和区别是什么？\n2024年\n出现13次\n\n37.请解释TCP和UDP的工作原理，说明使用UDP的典型场景及选择原因，并阐述如何对UDP进行优化\n2024年\n出现12次\n\n38.为什么 HTTP/3 使用 UDP\n2024年\n出现12次\n\n39.常用的HTTP方法及其典型使用场景有哪些\n2025年\n出现11次\n\n40.多路复用机制中epoll相比select和poll的主要改进点有哪些\n2024年\n出现11次\n\n41.TCP 和 UDP 的区别是什么？\n2024年\n出现11次\n\n42.解释 TCP 四次挥手过程中 2*MSL 时间的作用\n2023年\n出现11次\n\n43.请介绍HTTP/2的新特性及其实现方式\n2022年\n出现11次\n\n44.在TCP连接中发送多个HTTP请求时，服务端如何区分不同的HTTP请求\n2024年\n出现10次\n\n45.介绍TCP网络协议\n2024年\n出现10次\n\n46.简述HTTP服务器响应消息的格式与核心内容\n2023年\n出现10次\n\n47.为什么在获取数据时不建议使用POST方法（而通常使用GET方法）？\n2022年\n出现10次\n\n48.在TCP三次握手中，若缺少第三次握手（以确认服务端已收到客户端的第二次握手报文）会产生什么影响？\n2022年\n出现10次\n\n49.请说明OSI七层参考模型，指出TCP、UDP、HTTP分别位于哪一层，阐述TCP和UDP的区别，以及若微信通话使用UDP如何保证可靠性\n2022年\n出现10次\n\n50.传输层的协议有哪些，TCP和UDP的区别是什么？\n2024年\n出现9次\n\n51.请解释TCP协议中TIME_WAIT状态的含义\n2024年\n出现9次\n\n52.简述TCP慢启动与拥塞控制机制\n2023年\n出现9次\n\n53.请介绍与HTTP安全相关的首部字段\n2022年\n出现9次\n\n54.请简述TCP协议的通信流程\n2022年\n出现9次\n\n55.请说明TCP/IP四层模型的具体构成，并指出HTTP和HTTPS分别工作在该模型的哪一层\n2022年\n出现9次\n\n56.请描述TCP/IP协议栈，并解释其中每一层的作用\n2026年\n出现8次\n\n57.TLS/SSL的工作原理\n2026年\n出现8次\n\n58.TCP的拥塞控制包含哪几个核心算法？请详细讲解各算法的工作原理\n2024年\n出现8次\n\n59.请解释HTTP的Keep-Alive机制\n2023年\n出现8次\n\n60.请说明TCP四次挥手过程中中间两次挥手不能合并为一次的原因\n2023年\n出现8次\n\n61.简述epoll的接口与实现原理\n2023年\n出现8次\n\n62.HTTPS证书的签发与认证流程是怎样的？\n2023年\n出现8次\n\n63.从应用层与传输层的角度分析TCP与HTTP的区别\n2024年\n出现7次\n\n64.请说明HTTP-only Cookie的作用\n2024年\n出现5次\n\n65.简述DNS协议\n2022年\n出现5次\n\n66.分析HTTPS的流程，重点说明密钥的交换过程\n2024年\n出现4次\n\n67.请简述TCP重传机制\n2024年\n出现4次\n\n68.TCP的序列号除了保证数据有序外还有什么作用\n2024年\n出现4次\n\n69.常见的 HTTP 状态码有哪些，分别代表什么含义\n2024年\n出现4次\n\n70.epoll的两种触发方式是什么，应如何选择\n2024年\n出现4次\n\n71.HTTP在会话层面是有状态的还是无状态的\n2023年\n出现4次\n\n72.请解释HTTP状态码504的含义\n2023年\n出现3次\n\n73.请阐述服务器处理HTTP请求的应答过程\n2023年\n出现3次\n\n74.简述滑动窗口的概念\n2022年\n出现3次\n\n75.即时通讯技术实现：短轮询、长轮询、SSE和WebSocket的区别\n2026年\n出现2次\n\n76.请介绍登录态Token校验模块的具体实现方式，并说明如何保证其高可用\n2025年\n出现2次\n\n77.HTTP/2是否需要等待上一个连接报文响应后再传输下一个报文\n2025年\n出现2次\n\n78.请比较select、poll和epoll的区别，并说明epoll在内核态与用户态切换中的具体情况\n2025年\n出现2次\n\n79.请给出滑动窗口算法的通用实现模板\n2024年\n出现2次\n\n80.TCP建立连接后，若突然拔下网线，会发生什么情况\n2024年\n出现2次\n\n81.上传视频应选择TCP还是UDP协议？HTTP协议基于TCP做了哪些封装？\n2024年\n出现2次\n\n82.TCP长连接是如何实现的？\n2024年\n出现2次\n\n83.在网络编程中，如何解决粘包和丢包问题\n2024年\n出现2次\n\n84.当 TCP 出现数据包丢失时应如何处理，重传机制能否确定丢失的是哪一个数据包\n2023年\n出现2次\n\n85.请详细说明HTTP协议的历史发展过程，以及每个版本新增的核心特性\n2022年\n出现2次\n\n86.count(*)在HAVING子句中执行与在SELECT子句中执行的性能是否存在差异\n2025年\n出现0次\n\n87.简述@Controller与@Repository注解的区别\n2023年\n出现0次\n\n88.项目上线前需进行哪些改造？如何解决集群部署、高可用及Session共享问题？\n2023年\n出现0次\n\n89.请说明项目中注册和登录流程的实现方式，并谈谈cookie、session和token的应用\n2022年\n出现0次"
+};
+
+const state = {
+  questionBank: new Map(),
+  session: null,
+  selectedMode: 'study',
+  studyCount: 10,
+  examCount: 20
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  setupUpload();
+  setupKeyboard();
+  loadBuiltInBanks();
+  loadFromCache();
+  renderModules();
+});
+
+function loadBuiltInBanks() {
+  for (const [name, content] of Object.entries(BUILTIN_BANKS)) {
+    if (!state.questionBank.has(name)) {
+      const questions = parseQuestions(content, name);
+      if (questions.length > 0) state.questionBank.set(name, questions);
+    }
+  }
+}
+
+function setupUpload() {
+  const zone = document.getElementById('upload-zone');
+  const input = document.getElementById('file-input');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    handleFiles(e.dataTransfer.files);
+  });
+  input.addEventListener('change', e => handleFiles(e.target.files));
+}
+
+async function handleFiles(files) {
+  for (const file of files) {
+    if (!file.name.match(/\.(txt|md|text)$/i)) continue;
+    const content = await readFile(file);
+    const moduleName = file.name.replace(/\.(txt|md|text)$/i, '');
+    const questions = parseQuestions(content, moduleName);
+    if (questions.length > 0) state.questionBank.set(moduleName, questions);
+  }
+  if (state.questionBank.size > 0) {
+    renderModules();
+  } else {
+    showToast('未能解析到题目');
+  }
+}
+
+function readFile(file) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = e => resolve(e.target.result);
+    reader.readAsText(file, 'UTF-8');
+  });
+}
+
+function parseQuestions(content, module) {
+  content = content.replace(/^\uFEFF/, '');
+  const lines = content.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+  const questions = [];
+  let current = null;
+  const qRegex = /^\s*(\d+)\s*[.、．]\s*(.+)$/;
+  const yearOnlyRegex = /^\d{4}年?$/;
+  const freqOnlyRegex = /^出现(\d+)次$/;
+
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) continue;
+    const qMatch = line.match(qRegex);
+    if (qMatch) {
+      if (current) questions.push(current);
+      current = { id: module + '-' + qMatch[1], module, number: parseInt(qMatch[1]), text: qMatch[2], year: null, freq: null };
+      continue;
+    }
+    if (current) {
+      const yearMatch = line.match(yearOnlyRegex);
+      if (yearMatch) { current.year = line.replace('年', ''); continue; }
+      const freqMatch = line.match(freqOnlyRegex);
+      if (freqMatch) { current.freq = parseInt(freqMatch[1]); continue; }
+      current.text += '\n' + line;
+    }
+  }
+  if (current) questions.push(current);
+  return questions;
+}
+
+function renderModules() {
+  const list = document.getElementById('module-list');
+  list.innerHTML = '';
+  for (const [name, questions] of state.questionBank) {
+    const chip = document.createElement('div');
+    chip.className = 'chip selected';
+    chip.dataset.module = name;
+    chip.innerHTML = '<span>' + name + '</span><span class="count">' + questions.length + '</span>';
+    chip.addEventListener('click', function() {
+      this.classList.toggle('selected');
+    });
+    list.appendChild(chip);
+  }
+}
+
+function selectAllModules(select) {
+  document.querySelectorAll('#module-list .chip').forEach(c => {
+    c.classList.toggle('selected', select);
+  });
+}
+
+function getSelectedModules() {
+  return Array.from(document.querySelectorAll('#module-list .chip.selected')).map(c => c.dataset.module);
+}
+
+function selectMode(mode) {
+  state.selectedMode = mode;
+  document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('selected', c.dataset.mode === mode));
+}
+
+function adjustCount(mode, delta) {
+  const key = mode + 'Count';
+  state[key] = Math.min(30, Math.max(2, state[key] + delta));
+  document.getElementById(mode + '-count').textContent = state[key];
+  const desc = mode === 'study'
+    ? '根据所选模块随机出题，共 ' + state[key] + ' 道'
+    : '全部模块随机 ' + state[key] + ' 题';
+  document.getElementById(mode + '-desc').textContent = desc;
+}
+
+function startSession() {
+  const modules = getSelectedModules();
+  if (!modules.length) { showToast('请至少选择一个模块'); return; }
+  const mode = state.selectedMode;
+  const questions = mode === 'study' ? selectStudyQuestions(modules) : selectExamQuestions(modules);
+  if (!questions.length) { showToast('题目不足'); return; }
+
+  state.session = {
+    mode, questions, currentIndex: 0, answers: new Map(),
+    modules: [...new Set(questions.map(q => q.module))]
+  };
+  showScreen('session-screen');
+  renderQuestion();
+}
+
+function selectStudyQuestions(modules) {
+  const total = state.studyCount;
+  const modCount = Math.min(randomInt(2, 3), modules.length);
+  const chosen = shuffle([...modules]).slice(0, modCount);
+  const perMod = Math.ceil(total / modCount);
+  const result = [];
+  for (const mod of chosen) {
+    const bank = state.questionBank.get(mod);
+    if (!bank?.length) continue;
+    result.push(...shuffle([...bank]).slice(0, Math.min(perMod, bank.length)));
+  }
+  return shuffle(result).slice(0, total);
+}
+
+function selectExamQuestions(modules) {
+  const pool = [];
+  for (const mod of modules) { const b = state.questionBank.get(mod); if (b) pool.push(...b); }
+  return shuffle(pool).slice(0, state.examCount);
+}
+
+function renderQuestion() {
+  const s = state.session;
+  const q = s.questions[s.currentIndex];
+  const total = s.questions.length;
+  const current = s.currentIndex + 1;
+
+  document.getElementById('mode-badge').textContent = s.mode === 'study' ? '刷题' : '考试';
+  document.getElementById('mode-badge').className = 'badge ' + (s.mode === 'study' ? 'badge-study' : 'badge-exam');
+  document.getElementById('progress-text').textContent = current + ' / ' + total;
+  document.getElementById('progress-bar').style.width = ((current / total) * 100) + '%';
+  document.getElementById('session-modules').innerHTML = s.modules.map(m => '<span class="module-tag">' + m + '</span>').join('');
+  document.getElementById('q-module').textContent = q.module;
+  var tagsHTML = '';
+  if (q.year) tagsHTML += '<span class="q-tag q-tag-year">' + q.year + '年</span>';
+  if (q.freq) tagsHTML += '<span class="q-tag q-tag-freq">' + q.freq + '次</span>';
+  document.getElementById('q-tags').innerHTML = tagsHTML;
+  document.getElementById('q-number').textContent = '#' + q.number;
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('answer-input').value = s.answers.get(q.id) || '';
+
+  document.getElementById('prev-btn').disabled = s.currentIndex === 0;
+  const nextBtn = document.getElementById('next-btn');
+  if (s.currentIndex === total - 1) {
+    nextBtn.textContent = '完成';
+    nextBtn.className = 'btn btn-success';
+  } else {
+    nextBtn.textContent = '下一题';
+    nextBtn.className = 'btn btn-primary';
+  }
+
+  const card = document.getElementById('question-card');
+  card.classList.remove('fade-in');
+  void card.offsetWidth;
+  card.classList.add('fade-in');
+}
+
+function saveCurrentAnswer() {
+  const s = state.session;
+  if (!s) return;
+  const q = s.questions[s.currentIndex];
+  const v = document.getElementById('answer-input').value.trim();
+  v ? s.answers.set(q.id, v) : s.answers.delete(q.id);
+}
+
+function nextQuestion() {
+  saveCurrentAnswer();
+  const s = state.session;
+  s.currentIndex < s.questions.length - 1 ? (s.currentIndex++, renderQuestion()) : completeSession();
+}
+
+function prevQuestion() {
+  saveCurrentAnswer();
+  const s = state.session;
+  if (s.currentIndex > 0) { s.currentIndex--; renderQuestion(); }
+}
+
+function completeSession() { renderSummary(); showScreen('summary-screen'); }
+
+function renderSummary() {
+  const s = state.session;
+  document.getElementById('summary-stats').innerHTML =
+    '<div class="stat-item"><div class="stat-value">' + s.questions.length + '</div><div class="stat-label">总题数</div></div>' +
+    '<div class="stat-item"><div class="stat-value">' + s.modules.length + '</div><div class="stat-label">模块</div></div>' +
+    '<div class="stat-item"><div class="stat-value">' + s.answers.size + '</div><div class="stat-label">已作答</div></div>';
+
+  const list = document.getElementById('summary-list');
+  list.innerHTML = '';
+  s.questions.forEach((q, i) => {
+    const answer = s.answers.get(q.id);
+    const item = document.createElement('div');
+    item.className = 'summary-item';
+    var tags = '';
+    if (q.year) tags += '<span class="q-tag q-tag-year">' + q.year + '年</span> ';
+    if (q.freq) tags += '<span class="q-tag q-tag-freq">' + q.freq + '次</span> ';
+    item.innerHTML =
+      '<div class="summary-item-header">' +
+        '<span class="question-module">' + q.module + '</span>' +
+        tags +
+        '<span class="question-number">#' + q.number + '</span>' +
+      '</div>' +
+      '<div class="summary-q">Q' + (i+1) + '. ' + q.text + '</div>' +
+      '<div class="summary-a-label">你的答案</div>' +
+      '<div class="summary-a' + (answer ? '' : ' empty') + '">' + (answer || '未作答') + '</div>';
+    list.appendChild(item);
+  });
+}
+
+function copySummary() {
+  const s = state.session;
+  const lines = ['=== Java 八股文练习总结 ===',
+    '模式: ' + (s.mode === 'study' ? '刷题模式' : '考试模式') + ' | 共 ' + s.questions.length + ' 题 | ' + new Date().toLocaleDateString('zh-CN'), ''];
+  const grouped = {};
+  for (const q of s.questions) { (grouped[q.module] ??= []).push(q); }
+  let n = 1;
+  for (const [mod, qs] of Object.entries(grouped)) {
+    lines.push('--- ' + mod + ' (' + qs.length + '题) ---', '');
+    for (const q of qs) {
+      lines.push('Q' + n + '. ' + q.text + (q.year ? ' (' + q.year + '年)' : ''));
+      lines.push('A' + n + ': ' + (s.answers.get(q.id) || '（未作答）'), '');
+      n++;
+    }
+  }
+  const text = lines.join('\n');
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast('已复制'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('已复制');
+  }
+}
+
+function newSession() { state.session = null; showScreen('setup-screen'); }
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function setupKeyboard() {
+  document.addEventListener('keydown', e => {
+    if (!state.session) return;
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && document.getElementById('session-screen').classList.contains('active')) {
+      e.preventDefault();
+      nextQuestion();
+    }
+  });
+}
+
+function clearCache() {
+  state.questionBank.clear();
+  loadBuiltInBanks();
+  renderModules();
+  showToast('已重置为内置题库');
+}
+
+function toggleUpload() {
+  const zone = document.getElementById('upload-zone');
+  zone.style.display = zone.style.display === 'none' ? 'block' : 'none';
+}
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function randomInt(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+function showToast(m) {
+  const t = document.getElementById('toast');
+  t.textContent = m; t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 2000);
+}
+</script>
+</body>
+</html>
